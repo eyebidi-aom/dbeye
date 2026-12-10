@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th"><head><base target="_top"><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--ink:#26382b;--line:#e4d9b8;--err:#b3261e;--mut:#6b7a5e}
+*{box-sizing:border-box}body{margin:0;font:1rem/1.5 "Prompt",system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:14px clamp(16px,3vw,32px)}header h1{margin:0;font-size:1.25rem}
+.wrap{max-width:1440px;margin:auto;padding:14px clamp(14px,3vw,32px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:2rem;color:var(--green);line-height:1.2}.stat.w b{color:var(--err)}
+.tabs{display:flex;gap:8px;margin:14px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--green);color:#fff}
+button.alt{background:var(--card);color:var(--green);border:2px solid var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.8rem;color:var(--mut)}
+.day{min-height:62px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
+.day.today{border:2px solid var(--gold)}.day.sel{background:var(--sage)}.day.empty{visibility:hidden}
+.day .n{display:inline-block;margin-top:4px;background:var(--green);color:#fff;border-radius:99px;padding:0 8px;font-size:.8rem}
+.pt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pt img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--sage);flex:none}
+.pt .info{flex:1 1 200px;min-width:0}.mut{color:var(--mut);font-size:.9rem}
+.tag{display:inline-block;font-size:.8rem;border-radius:99px;padding:1px 10px;background:var(--sage);margin-top:4px}.tag.warn{background:#f8d7d3;color:var(--err)}
+a{color:var(--green)}input,textarea{font:inherit;width:100%;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.hidden{display:none!important}
+#modal{position:fixed;inset:0;background:rgba(20,40,25,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .card{width:100%;max-width:440px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px}
+/* PC / แท็บเล็ตแนวนอน: ปฏิทินซ้าย รายชื่อวันที่เลือกขวา */
+@media(min-width:960px){
+  #cal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+  #cal .card{margin:0}
+  #cal .card:last-child{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto}
+  .day{min-height:88px}
+  #sList{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:28px}}
+@media(min-width:1300px){body{font-size:1.0625rem}.day{min-height:104px}.stat b{font-size:2.4rem}}
+@media(min-width:600px) and (max-width:959px){.day{min-height:72px}}
+@media(max-width:520px){.day{min-height:48px;font-size:.8rem;padding:3px}.day .n{padding:0 5px}}
+</style></head><body>
+<header><h1>👁 แดชบอร์ดเจ้าหน้าที่</h1></header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><span>นัดฉีดยาวันนี้</span><b id="sToday">–</b></div>
+    <div class="stat w"><span>วันนี้ ยังไม่ลงทะเบียน LINE</span><b id="sUnreg">–</b></div>
+    <div class="stat"><span>นัดพรุ่งนี้</span><b id="sTmr">–</b></div>
+    <div class="stat"><span>ผู้ป่วยลงทะเบียนทั้งหมด</span><b id="sPts">–</b></div>
+  </div>
+  <div class="tabs"><button id="tCal" onclick="tab('cal')">ปฏิทินนัด</button><button id="tSearch" class="alt" onclick="tab('search')">ค้นหาผู้ป่วย</button></div>
+
+  <section id="cal">
+    <div class="card">
+      <div class="cal-h"><button class="alt" onclick="shift(-1)">‹</button><b id="mLabel"></b><button class="alt" onclick="shift(1)">›</button></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="card"><b id="dLabel"></b><div id="dList"></div></div>
+  </section>
+
+  <section id="search" class="hidden"><div class="card">
+    <input id="q" placeholder="ค้นหา HN ชื่อ เบอร์โทร หรือชื่อในไลน์" oninput="clearTimeout(window.qt);qt=setTimeout(doSearch,400)">
+    <div id="sList"></div></div></section>
+</div>
+
+<div id="modal" class="hidden"><div class="card">
+  <b id="mTitle"></b>
+  <textarea id="mText" rows="4" placeholder="พิมพ์ข้อความถึงผู้ป่วย (ถ้าขอให้โทรกลับ ข้อความนี้จะแนบไปด้วย ไม่บังคับ)" style="margin-top:8px"></textarea>
+  <div class="row"><button onclick="send(false)">ส่งข้อความ</button><button onclick="send(true)">ขอให้โทรกลับ</button></div>
+  <div class="row"><button class="alt" onclick="closeM()">ยกเลิก</button></div>
+</div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const run = (f, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[f](...a));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TM = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thDate = d => { const [y, m, dd] = d.split('-').map(Number); return dd + ' ' + TM[m - 1] + ' ' + (y + 543); };
+let cur = new Date(), data = null, sel = null, target = null;
+const ym = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+function toast(t) { $('toast').textContent = t; $('toast').classList.remove('hidden'); setTimeout(() => $('toast').classList.add('hidden'), 3000); }
+
+function tab(t) {
+  $('cal').classList.toggle('hidden', t != 'cal'); $('search').classList.toggle('hidden', t != 'search');
+  $('tCal').classList.toggle('alt', t != 'cal'); $('tSearch').classList.toggle('alt', t != 'search');
+}
+
+async function load() {
+  $('mLabel').textContent = 'กำลังโหลด...';
+  try { data = await run('dashData', ym(cur)); } catch (e) { $('mLabel').textContent = e.message; return; }
+  const s = data.stats;
+  $('sToday').textContent = s.today; $('sUnreg').textContent = s.todayUnreg; $('sTmr').textContent = s.tomorrow; $('sPts').textContent = s.patients;
+  if (!sel || sel.slice(0, 7) != ym(cur)) sel = data.today.slice(0, 7) == ym(cur) ? data.today : ym(cur) + '-01';
+  drawCal(); drawDay();
+}
+function shift(n) { cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); sel = null; load(); }
+
+function drawCal() {
+  const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  $('mLabel').textContent = TM[m] + ' ' + (y + 543);
+  const cnt = {}; data.month.forEach(a => cnt[a.date] = (cnt[a.date] || 0) + 1);
+  let h = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div class="day empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = ym(cur) + '-' + String(d).padStart(2, '0');
+    h += `<button class="day${k == data.today ? ' today' : ''}${k == sel ? ' sel' : ''}" onclick="sel='${k}';drawCal();drawDay()">${d}${cnt[k] ? `<br><span class="n">${cnt[k]} คน</span>` : ''}</button>`;
+  }
+  $('grid').innerHTML = h;
+}
+function drawDay() {
+  const list = data.month.filter(a => a.date == sel);
+  $('dLabel').textContent = 'นัดวันที่ ' + thDate(sel) + ' (' + list.length + ' คน)';
+  $('dList').innerHTML = list.map(card).join('') || '<p class="mut">ไม่มีนัด</p>';
+}
+
+function card(a) {
+  const st = a.status === undefined ? '' : `<span class="tag${a.reg ? '' : ' warn'}">${a.reg ? esc(a.status || 'รอแจ้งเตือน') : 'ยังไม่ลงทะเบียน LINE: โทรแจ้งเอง'}</span>`;
+  return `<div class="pt">${a.pic ? `<img src="${esc(a.pic)}" alt="">` : '<img alt="">'}
+  <div class="info"><b>${esc(a.name || '(ไม่มีชื่อ)')}</b> <span class="mut">HN ${esc(a.hn)}</span>
+  ${a.time ? `<div>เวลา ${esc(a.time)} น.</div>` : ''}
+  <div>${a.tel ? `โทร <a href="tel:${esc(a.tel)}">${esc(a.tel)}</a>` : '<span class="mut">ไม่มีเบอร์</span>'}${a.lineName ? ' · LINE: ' + esc(a.lineName) : ''}</div>${st}</div>
+  ${a.reg ? `<button data-hn="${esc(a.hn)}" data-name="${esc(a.name)}" onclick="openM(this.dataset)">ส่งข้อความ / ขอให้โทรกลับ</button>` : ''}</div>`;
+}
+
+async function doSearch() {
+  const q = $('q').value.trim();
+  if (q.length < 2) { $('sList').innerHTML = ''; return; }
+  try { const r = await run('searchPatients', q); $('sList').innerHTML = r.map(card).join('') || '<p class="mut">ไม่พบ</p>'; }
+  catch (e) { $('sList').innerHTML = `<p class="mut">${esc(e.message)}</p>`; }
+}
+
+function openM(d) { target = d.hn; $('mTitle').textContent = 'ถึง: ' + d.name + ' (HN ' + d.hn + ')'; $('mText').value = ''; $('modal').classList.remove('hidden'); }
+function closeM() { $('modal').classList.add('hidden'); }
+async function send(cb) {
+  const t = $('mText').value.trim();
+  if (!cb && !t) return toast('กรุณาพิมพ์ข้อความ');
+  document.querySelectorAll('#modal button').forEach(b => b.disabled = true);
+  try { await run('sendToPatient', target, t, cb); closeM(); toast(cb ? 'ส่งคำขอให้โทรกลับแล้ว' : 'ส่งข้อความแล้ว'); }
+  catch (e) { toast(e.message); }
+  document.querySelectorAll('#modal button').forEach(b => b.disabled = false);
+}
+
+load();
+</script></body></html>
