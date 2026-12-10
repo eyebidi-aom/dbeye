@@ -36,6 +36,7 @@ header h1{margin:0;font-size:1.25rem;line-height:1.2}header p{margin:0;color:#e8
 .tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px clamp(14px,3vw,32px) 0}
 .tabs [data-tab]{background:var(--card);color:var(--green);border:2px solid var(--line)}
 .tabs [data-tab].on{background:var(--green);color:#fff;border-color:var(--green)}
+.tabs i{font-style:normal}
 .wrap{padding:12px clamp(14px,3vw,32px) 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 /* การ์ดสถิติ */
@@ -70,26 +71,46 @@ header h1{margin:0;font-size:1.25rem;line-height:1.2}header p{margin:0;color:#e8
 .dc b{font-weight:600}
 .dc .dot{width:9px;height:9px}
 .calwrap{display:block}
-@media(min-width:1180px){
-  .calwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,30vw,470px);gap:14px;align-items:start}
+/* PC และแท็บเล็ตแนวนอน: ปฏิทินซ้าย รายชื่อวันที่เลือกขวา */
+@media(min-width:1024px){
+  .calwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30vw,470px);gap:14px;align-items:start}
   .calwrap .card{margin:0}
   .daycard{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
-  .day{min-height:max(96px,calc((100vh - 150px) / var(--wk)))}
-  .day .dcs{flex-direction:column;gap:1px}
-  .dc{font-size:.8rem}}
-@media(min-width:600px) and (max-width:1179px){
+  .day{min-height:max(92px,calc((100vh - 150px) / var(--wk)))}
+  body.full .day{min-height:max(92px,calc((100vh - 120px) / var(--wk)))}}
+@media(min-width:1280px){.day .dcs{flex-direction:column;gap:1px}.dc{font-size:.8rem}}
+@media(min-width:600px) and (max-width:1279px){.dc em{display:none}}
+/* แท็บเล็ตแนวตั้ง */
+@media(min-width:600px) and (max-width:1023px){
   .day{min-height:max(84px,calc((100vh - 230px) / var(--wk)))}
-  .dc em{display:none}}
+  body.full .day{min-height:max(84px,calc((100vh - 140px) / var(--wk)))}}
+/* มือถือ */
 @media(max-width:599px){
   .day{min-height:54px;padding:3px;font-size:.82rem}
   .day .tot{padding:0 5px;font-size:.72rem}
   .dc em,.dc b{display:none}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat{min-height:80px}.stat b{font-size:1.6rem}}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{min-height:80px;padding:8px 10px}.stat b{font-size:1.6rem}.stat span{font-size:.85rem}
+  header{padding:10px 12px;gap:8px}header h1{font-size:1.08rem}header .logo{width:34px;height:34px;font-size:18px}
+  .me{width:100%;margin-left:0}.me span{flex:1;font-size:.9rem}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 10px 0}
+  .tabs [data-tab]{flex-direction:column;gap:0;font-size:.76rem;line-height:1.25;padding:6px 2px;min-height:56px}
+  .tabs [data-tab] i{font-size:1.15rem}
+  .tabs .sp{display:none}
+  .tabs #drugBtn,.tabs #addAppt{grid-column:span 2;font-size:.9rem}
+  .wrap{padding:10px 10px 16px}
+  .card{padding:12px;border-radius:14px}
+  .cal-h select{flex:1 1 0;min-width:0;padding:5px 4px}
+  .cal-h #fsBtn{display:none}
+  .fsel{width:100%}.fsel select{flex:1 1 0;min-width:0;padding:5px 4px}
+  .ov{padding:8px}.ov>.card{padding:12px}
+  .mhead .av{width:48px;height:48px}
+  .pt{gap:10px}.av{width:44px;height:44px}
+  .hrow .d{flex:1 1 100%}
+  .acts button,.acts a.btn{flex:1 1 auto}}
+@media(max-width:359px){.tabs [data-tab]{font-size:.7rem}.grid{gap:2px}.day{padding:2px;min-height:48px}}
 body.full header,body.full .tabs,body.full #stFix,body.full #stDay,body.full .dayhead{display:none}
 body.full .wrap{padding-top:10px}
-@media(min-width:1180px){body.full .day{min-height:max(96px,calc((100vh - 120px) / var(--wk)))}}
-@media(min-width:600px) and (max-width:1179px){body.full .day{min-height:max(84px,calc((100vh - 140px) / var(--wk)))}}
 .dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.dhead b{flex:1 1 160px}
 /* กลุ่มตามชนิดยา */
 .grp{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
@@ -102,7 +123,7 @@ body.full .wrap{padding-top:10px}
 .av{position:relative;overflow:hidden;width:52px;height:52px;border-radius:50%;background:var(--sage);flex:none;display:grid;place-items:center;color:var(--green);font-weight:600;border:2px solid var(--gold)}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .av.s{width:26px;height:26px;font-size:.75rem;border-width:1px}
-.pt .info{flex:1 1 230px}
+.pt .info{flex:1 1 230px;overflow-wrap:anywhere}
 .pt .nmL{font-weight:600;font-size:1.02rem}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;border-radius:99px;padding:1px 10px;background:var(--sage);margin:4px 4px 0 0}
 .tag.warn{background:var(--errsoft);color:var(--err)}.tag.ok{background:#d6ead9;color:#1f5130}.tag.gold{background:var(--goldsoft);color:#6b4f12}
@@ -110,6 +131,10 @@ body.full .wrap{padding-top:10px}
 .lines{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
 a.chat{display:inline-flex;align-items:center;gap:6px;background:#06c755;color:#fff;border-radius:99px;padding:3px 12px 3px 4px;min-height:34px;font-size:.85rem;text-decoration:none;font-weight:500}
 a.chat .av{border-color:#fff}
+.acct{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:100%}
+a.lid{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#05a447;border:2px solid #06c755;border-radius:99px;padding:2px 12px;min-height:34px;font-size:.85rem;text-decoration:none;font-weight:500;overflow-wrap:anywhere}
+button.lidEdit{min-height:34px;padding:2px 10px;font-size:.82rem;background:#fff;color:var(--green);border:2px dashed var(--green);border-radius:99px}
+.lidf{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}.lidf input{width:170px;min-height:36px;padding:4px 8px}
 a.chat.nopic{padding-left:12px}
 a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--green);border-radius:99px;padding:2px 12px;min-height:34px;font-size:.85rem;text-decoration:none}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -138,7 +163,8 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
 @media(max-width:599px){.subtabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.subtabs button{font-size:.85rem;padding:6px 8px}.lbar #lPdf{margin-left:auto}}
 .tbl{width:100%;border-collapse:collapse;margin-top:6px;background:#fff;border:1px solid var(--line)}
 .tbl th{background:var(--green);color:#fff;text-align:left;padding:8px 10px;font-weight:500;font-size:.92rem;white-space:nowrap}
-.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tblw{overflow-x:auto}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
 .tbl tbody tr:nth-child(even) td{background:#fbf8ef}
 .tbl td.n{color:var(--mut);width:48px}
 .tbl td.d{white-space:nowrap}
@@ -148,7 +174,7 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
 .tbl a.tel{min-height:32px;padding:1px 10px;white-space:nowrap}
 .tbl a.chat{min-height:32px}
 .tbl .tag{margin:2px 0 0}
-@media(max-width:760px){
+@media(max-width:900px){
   .tbl thead{display:none}
   .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
   .tbl{border:0;background:none}
@@ -235,10 +261,10 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
   <div class="me"><img id="meImg" alt="" onerror="this.classList.add('hidden')"><span id="meName"></span><button type="button" id="logout">ออกจากระบบ</button></div>
 </header>
 <nav class="tabs" aria-label="เมนู">
-  <button type="button" data-tab="cal" class="on">📅 ปฏิทินนัด</button>
-  <button type="button" data-tab="fu">🩺 ติดตามอาการ</button>
-  <button type="button" data-tab="list">📋 รายชื่อ</button>
-  <button type="button" data-tab="search">🔍 ค้นหาผู้ป่วย</button>
+  <button type="button" data-tab="cal" class="on"><i aria-hidden="true">📅</i><span>ปฏิทินนัด</span></button>
+  <button type="button" data-tab="fu"><i aria-hidden="true">🩺</i><span>ติดตามอาการ</span></button>
+  <button type="button" data-tab="list"><i aria-hidden="true">📋</i><span>รายชื่อ</span></button>
+  <button type="button" data-tab="search"><i aria-hidden="true">🔍</i><span>ค้นหาผู้ป่วย</span></button>
   <span class="sp"></span>
   <button type="button" class="alt" id="drugBtn">💊 ชนิดยา</button>
   <button type="button" class="gold" id="addAppt">＋ เพิ่มนัด</button>
@@ -417,9 +443,12 @@ const dayList = d => data.appts.filter(a => a.date === d);
 const ini = n => String(n || '').replace(/^(นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|คุณ)\s*/, '').trim().charAt(0) || '?';
 const av = (pic, name, cls) => `<span class="av ${cls || ''}"><span>${esc(ini(name))}</span>${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 // ปุ่มเปิดห้องแชต LINE ของแต่ละบัญชีที่ผูกกับ HN นี้ + ปุ่มโทร
-function contactHTML(p) {
+// แต่ละบัญชี: ปุ่มแชต LINE OA (เขียว) + ปุ่ม LINE ID line.me/ti/p/~ไอดี (ขอบเขียว ถ้ามีไอดี) + ปุ่มเพิ่ม/แก้ LINE ID (edit)
+function contactHTML(p, hn, edit) {
   const L = p.lines || [];
-  const chats = L.map(l => `<a class="chat${l.pic ? '' : ' nopic'}" href="${esc(l.chat)}" target="_blank" rel="noopener" data-ln="${esc(l.lineName)}" title="เปิดห้องแชตใน LINE OA">${l.pic ? av(l.pic, l.lineName, 's') : ''}💬 ${esc(l.lineName || 'LINE')}</a>`).join('');
+  const chats = L.map(l => `<span class="acct"><a class="chat${l.pic ? '' : ' nopic'}" href="${esc(l.chat)}" target="_blank" rel="noopener" data-ln="${esc(l.lineName)}" title="แชตผ่าน LINE OA">${l.pic ? av(l.pic, l.lineName, 's') : ''}💬 ${esc(l.lineName || 'LINE')}</a>`
+    + (l.idUrl ? `<a class="lid" href="${esc(l.idUrl)}" target="_blank" rel="noopener" title="เปิดโปรไฟล์จาก LINE ID">🆔 ~${esc(l.lineId)}</a>` : '')
+    + (edit ? `<button type="button" class="lidEdit" data-hn="${esc(hn)}" data-prow="${esc(l.prow)}" data-lid="${esc(l.lineId || '')}" aria-label="${l.lineId ? 'แก้ไข' : 'เพิ่ม'} LINE ID ของ ${esc(l.lineName)}">${l.lineId ? '✎ LINE ID' : '＋ LINE ID'}</button>` : '') + '</span>').join('');
   const tels = [...new Set(L.map(l => l.tel).concat(p.tel || []).filter(Boolean))].map(t => `<a class="tel" href="tel:${esc(t)}">📞 ${esc(t)}</a>`).join('');
   return chats || tels ? `<div class="lines">${chats}${tels}</div>` : '';
 }
@@ -547,7 +576,7 @@ function apptCard(a) {
   const st = !p.reg ? '<span class="tag warn">ยังไม่ลงทะเบียน LINE: โทรแจ้งเอง</span>' : `<span class="tag">${esc(a.status || 'รอแจ้งเตือน')}</span>`;
   return `<div class="pt" data-k="${k}">${av(p.pic, p.name)}
   <div class="info"><span class="nmL">${esc(p.name || 'HN ' + a.hn)}</span> <span class="mut">HN ${esc(a.hn)}${a.time ? ' · ' + esc(a.time) + ' น.' : ''}${a.date !== sel ? ' · ' + thShort(a.date) : ''}</span>
-    ${contactHTML(p)}
+    ${contactHTML(p, a.hn)}
     <div>${injTags(a)}${st}${fuTag(a.fu)}</div>
     ${a.note ? `<div class="mut">หมายเหตุ: ${esc(a.note)}</div>` : ''}
     <div class="seg" role="group" aria-label="การมาตามนัด"><button type="button" data-act="att" data-v="มา" class="${a.attend === 'มา' ? 'on' : ''}" aria-pressed="${a.attend === 'มา'}">มา</button><button type="button" data-act="att" data-v="ไม่มา" class="${a.attend === 'ไม่มา' ? 'on no' : ''}" aria-pressed="${a.attend === 'ไม่มา'}">ไม่มา</button></div>
@@ -563,7 +592,7 @@ function ptCard(p) {
   const k = keep(p);
   return `<div class="pt clickable" data-k="${k}" data-act="hist" tabindex="0" role="button" aria-label="ดูประวัติ ${esc(p.name || 'HN ' + p.hn)}">${av(p.pic, p.name)}
   <div class="info"><span class="nmL">${esc(p.name || 'HN ' + p.hn)}</span> <span class="mut">HN ${esc(p.hn)}</span>
-    ${contactHTML(p)}
+    ${contactHTML(p, p.hn)}
     <div>${p.reg ? '' : '<span class="tag warn">ยังไม่ลงทะเบียน LINE</span>'}${p.next ? `<span class="tag">นัดถัดไป ${thShort(p.next)}</span>` : ''}${p.regAt ? `<span class="tag gold">ลงทะเบียน ${thShort(p.regAt)}</span>` : ''}</div></div></div>`;
 }
 async function act(btn) {
@@ -586,6 +615,10 @@ async function act(btn) {
   }
 }
 document.addEventListener('click', e => {
+  const le = e.target.closest('button.lidEdit');
+  if (le) { e.stopPropagation(); return lineIdEditor(le); }
+  const lk = e.target.closest('a.lid');
+  if (lk) { if (inClient()) { e.preventDefault(); liff.openWindow({ url: lk.href, external: false }); } return; }
   const c = e.target.closest('a.chat');
   if (c) { // เปิดห้องแชตผู้ป่วยใน LINE OA Manager
     if (!CHAT_DIRECT && c.dataset.ln) { try { navigator.clipboard.writeText(c.dataset.ln); } catch (_) {} toast(`คัดลอกชื่อไลน์ "${c.dataset.ln}" แล้ว วางในช่องค้นหาของหน้าแชต`); }
@@ -596,6 +629,28 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (b && !b.closest('#modal')) act(b);
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pt.clickable')) { e.preventDefault(); act(e.target); } });
+
+/* ----- เพิ่ม / แก้ LINE ID ของผู้ป่วย (พิมพ์ในช่องเล็กแทนปุ่ม) ----- */
+function lineIdEditor(btn) {
+  const box = document.createElement('span'); box.className = 'lidf';
+  box.innerHTML = `<input aria-label="LINE ID" placeholder="LINE ID หรือวางลิงก์" value="${esc(btn.dataset.lid)}" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"><button type="button" class="sm">บันทึก</button><button type="button" class="alt sm">ยกเลิก</button>`;
+  btn.replaceWith(box);
+  const [inp, ok, no] = box.children; inp.focus();
+  no.onclick = () => box.replaceWith(btn);
+  const save = async () => {
+    ok.disabled = true;
+    try {
+      const hn = btn.dataset.hn, p = await run('saveLineId', hn, +btn.dataset.prow, inp.value);
+      if (p) PTS[hn] = p;
+      const w = box.closest('.lines');
+      if (w && p) w.outerHTML = contactHTML(Object.assign({ reg: true }, p), hn, true);
+      toast(inp.value.trim() ? 'บันทึก LINE ID แล้ว' : 'ลบ LINE ID แล้ว');
+      refresh();
+    } catch (er) { if (!(er instanceof Stop)) toast(er.message); ok.disabled = false; }
+  };
+  ok.onclick = save;
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } if (ev.key === 'Escape') { ev.stopPropagation(); no.onclick(); } });
+}
 
 /* ===== หน้าต่างรายชื่อ / ประวัติ ===== */
 function openList(fn) { SHEET = fn; $('sheet').classList.remove('hidden'); fn(); }
@@ -651,7 +706,7 @@ async function drawDetail(hn) {
   $('sheetBody').innerHTML = `<div class="mhead" data-k="${bk}">${av(p.pic, p.name)}<div style="flex:1"><h2>${esc(p.name || 'HN ' + hn)}</h2><div class="mut">HN ${esc(hn)}</div>
       ${p.reg ? (p.lines || []).map(l => `<div class="mut">LINE: ${esc(l.lineName || '-')} · ลงทะเบียน ${thShort(l.regAt)}</div>`).join('') : '<span class="tag warn">ยังไม่ลงทะเบียน LINE</span>'}</div>
       <button type="button" class="alt sm" data-act="close">✕ ปิด</button></div>
-    ${contactHTML(p)}
+    ${contactHTML(p, hn, true)}
     <div class="acts" data-k="${bk}">
       <button type="button" class="gold sm" data-act="next">＋ นัดรอบถัดไป</button>
       ${p.reg ? '<button type="button" class="sm" data-act="msg">ส่งข้อความ / ขอให้โทรกลับ</button>' : ''}
@@ -823,7 +878,7 @@ function fuRow(it) {
   return `<div class="pt fu${cls}" data-k="${k}">${av(p.pic, p.name)}
     <div class="info"><span class="nmL">${esc(p.name || 'HN ' + it.hn)}</span> <span class="mut">HN ${esc(it.hn)}${it.time ? ' · ' + esc(it.time) + ' น.' : ''}</span>
       ${p.reg ? '' : '<div><span class="tag warn">ยังไม่ลงทะเบียน LINE</span></div>'}
-      ${contactHTML(p)}
+      ${contactHTML(p, it.hn)}
       <div>${injTags(it)}${it.attend ? `<span class="tag ${it.attend === 'มา' ? 'ok' : 'warn'}">${esc(it.attend)}ตามนัด</span>` : ''}</div>
       <div>${f ? `<span class="tag ${f.sym === 'ผิดปกติ' ? 'warn' : 'ok'}">ติดตาม ${thShort(f.date)}: ${esc(f.sym)}${it.follows.length > 1 ? ' (' + it.follows.length + ' ครั้ง)' : ''}</span>` : '<span class="tag gold">ยังไม่ติดตามอาการ</span>'}
         ${it.next ? `<span class="tag">นัดครั้งต่อไป ${thShort(it.next.date)}</span>` : '<span class="tag">ยังไม่มีนัดครั้งต่อไป</span>'}</div>
@@ -879,13 +934,13 @@ function drawList() {
   $('lPdf').disabled = !R.length;
   if (!R.length) { $('lTbl').innerHTML = '<p class="mut">ไม่มีรายชื่อในเดือนนี้</p>'; return; }
   const dl = listTab === 'reg' ? 'วันที่ลงทะเบียน' : 'วันนัด';
-  $('lTbl').innerHTML = `<table class="tbl"><thead><tr><th>ที่</th><th>${dl}</th><th>เวลา</th><th>HN</th><th>ชื่อ-สกุล</th><th>เบอร์โทร</th><th>ชื่อไลน์</th><th>แชต LINE</th></tr></thead><tbody>
+  $('lTbl').innerHTML = `<div class="tblw"><table class="tbl"><thead><tr><th>ที่</th><th>${dl}</th><th>เวลา</th><th>HN</th><th>ชื่อ-สกุล</th><th>เบอร์โทร</th><th>ชื่อไลน์</th><th>แชต LINE</th></tr></thead><tbody>
     ${R.map((r, i) => `<tr><td class="n" data-l="ที่">${i + 1}</td><td class="d" data-l="${dl}">${thShort(r.date)}</td><td data-l="เวลา">${esc(r.time || '-')}</td><td data-l="HN">${esc(r.hn)}</td>
       <td data-l="ชื่อ-สกุล"><div><span class="who">${av(r.pic, r.name)}${esc(r.name || '(ไม่ทราบชื่อ)')}</span>${r.reg ? '' : '<span class="tag warn">ยังไม่ลงทะเบียน LINE</span>'}</div></td>
       <td data-l="เบอร์โทร"><div class="cl">${r.tels.map(t => `<a class="tel" href="tel:${esc(t)}">📞 ${esc(t)}</a>`).join('') || '-'}</div></td>
-      <td data-l="ชื่อไลน์">${r.lines.map(l => esc(l.lineName || '-')).join('<br>') || '-'}</td>
-      <td data-l="แชต LINE"><div class="cl">${r.lines.map(l => `<a class="chat" href="${esc(l.chat)}" target="_blank" rel="noopener" data-ln="${esc(l.lineName)}">💬 แชต</a>`).join('') || '-'}</div></td></tr>`).join('')}
-    </tbody></table>`;
+      <td data-l="ชื่อไลน์">${r.lines.map(l => esc(l.lineName || '-') + (l.lineId ? ` <span class="mut">~${esc(l.lineId)}</span>` : '')).join('<br>') || '-'}</td>
+      <td data-l="แชต LINE"><div class="cl">${r.lines.map(l => `<a class="chat nopic" href="${esc(l.chat)}" target="_blank" rel="noopener" data-ln="${esc(l.lineName)}" title="แชตผ่าน LINE OA">💬 OA</a>${l.idUrl ? `<a class="lid" href="${esc(l.idUrl)}" target="_blank" rel="noopener" title="เปิดโปรไฟล์จาก LINE ID">🆔 ~${esc(l.lineId)}</a>` : ''}`).join('') || '-'}</div></td></tr>`).join('')}
+    </tbody></table></div>`;
 }
 $('lPdf').addEventListener('click', async () => {
   const R = listRows(); if (!R.length) return;
@@ -912,7 +967,7 @@ function fuCard(it, fRow) {
   openModal(`<div class="mhead">${av(p.pic, p.name)}<div style="flex:1"><h2>${esc(p.name || 'HN ' + it.hn)}</h2>
       <div class="mut">HN ${esc(it.hn)} · ฉีดยาวันที่ ${thDate(it.date)}${it.time ? ' เวลา ' + esc(it.time) + ' น.' : ''}${it.attend ? ' · ' + esc(it.attend) + 'ตามนัด' : ''}</div></div>
       <button type="button" class="alt sm" id="cX" aria-label="ปิด">✕</button></div>
-    ${contactHTML(p) || '<p class="mut">ผู้ป่วยยังไม่ลงทะเบียน LINE</p>'}
+    ${contactHTML(p, it.hn, true) || '<p class="mut">ผู้ป่วยยังไม่ลงทะเบียน LINE</p>'}
     <div class="cgrid"><div>
     <div class="sec"><h3>🩺 การติดตามอาการ <span class="chips" id="cHist" style="margin:0"></span></h3>
       <div class="two"><div><label for="cDate">วันที่ติดตาม</label><input type="date" id="cDate"></div><div></div></div>
