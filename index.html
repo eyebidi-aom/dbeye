@@ -5,7 +5,7 @@
 :root{--cream:#fbf6e9;--card:#fffdf7;--green:#2f5d3a;--sage:#e3ecd6;--gold:#c9a24b;--ink:#26382b;--line:#e4d9b8;--err:#b3261e;--mut:#6b7a5e}
 *{box-sizing:border-box}body{margin:0;font:1rem/1.5 "Prompt",system-ui,sans-serif;background:var(--cream);color:var(--ink)}
 header{background:var(--green);color:#fff;padding:14px clamp(16px,3vw,32px)}header h1{margin:0;font-size:1.25rem}
-.wrap{max-width:1440px;margin:auto;padding:14px clamp(14px,3vw,32px)}
+.wrap{max-width:none;margin:auto;padding:14px clamp(14px,3vw,32px)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .stat b{display:block;font-size:2rem;color:var(--green);line-height:1.2}.stat.w b{color:var(--err)}
@@ -14,9 +14,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;
 button.alt{background:var(--card);color:var(--green);border:2px solid var(--green)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dow{text-align:center;font-size:.8rem;color:var(--mut)}
-.day{min-height:62px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
+.day{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;overflow:hidden;min-width:0;min-height:62px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
 .day.today{border:2px solid var(--gold)}.day.sel{background:var(--sage)}.day.empty{visibility:hidden}
 .day .n{display:inline-block;margin-top:4px;background:var(--green);color:#fff;border-radius:99px;padding:0 8px;font-size:.8rem}
 .pt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -30,12 +30,23 @@ a{color:var(--green)}input,textarea{font:inherit;width:100%;padding:10px;border:
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px}
 /* PC / แท็บเล็ตแนวนอน: ปฏิทินซ้าย รายชื่อวันที่เลือกขวา */
 @media(min-width:960px){
-  #cal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+  #cal{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,440px);gap:14px;align-items:start}
   #cal .card{margin:0}
   #cal .card:last-child{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto}
-  .day{min-height:88px}
+  .day{min-height:max(96px,calc((100vh - 330px) / 6))}
+  .nms{display:block;width:100%;margin-top:4px}
+  .fs{display:inline-block!important}
   #sList{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:28px}}
-@media(min-width:1300px){body{font-size:1.0625rem}.day{min-height:104px}.stat b{font-size:2.4rem}}
+@media(min-width:1300px){body{font-size:1.0625rem}.stat b{font-size:2.4rem}}
+.nms{display:none}.fs{display:none!important}
+.nm{display:block;font-size:.78rem;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.nm.u{color:var(--err)}.nm.more{color:var(--mut)}
+.cal-h div{display:flex;gap:6px}
+/* โหมดเต็มจอ: ซ่อนส่วนหัวและตัวเลขสรุป ให้ปฏิทินสูงเต็มหน้าจอ */
+body.full header,body.full .stats,body.full .tabs{display:none}
+body.full .wrap{padding-top:10px}
+@media(min-width:960px){body.full .day{min-height:max(96px,calc((100vh - 110px) / 6))}
+  body.full #cal .card:last-child{max-height:calc(100vh - 20px);top:10px}}
 @media(min-width:600px) and (max-width:959px){.day{min-height:72px}}
 @media(max-width:520px){.day{min-height:48px;font-size:.8rem;padding:3px}.day .n{padding:0 5px}}
 </style></head><body>
@@ -51,7 +62,7 @@ a{color:var(--green)}input,textarea{font:inherit;width:100%;padding:10px;border:
 
   <section id="cal">
     <div class="card">
-      <div class="cal-h"><button class="alt" onclick="shift(-1)">‹</button><b id="mLabel"></b><button class="alt" onclick="shift(1)">›</button></div>
+      <div class="cal-h"><button class="alt" onclick="shift(-1)">‹</button><b id="mLabel"></b><div><button class="alt fs" id="fsBtn" onclick="toggleFull()">⛶ เต็มจอ</button><button class="alt" onclick="shift(1)">›</button></div></div>
       <div class="grid" id="grid"></div>
     </div>
     <div class="card"><b id="dLabel"></b><div id="dList"></div></div>
@@ -93,17 +104,27 @@ async function load() {
   if (!sel || sel.slice(0, 7) != ym(cur)) sel = data.today.slice(0, 7) == ym(cur) ? data.today : ym(cur) + '-01';
   drawCal(); drawDay();
 }
+function toggleFull() {
+  const on = document.body.classList.toggle('full');
+  $('fsBtn').textContent = on ? '✕ ออกจากเต็มจอ' : '⛶ เต็มจอ';
+  if (data) drawCal();
+}
+document.addEventListener('keydown', e => { if (e.key == 'Escape' && document.body.classList.contains('full')) toggleFull(); });
 function shift(n) { cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); sel = null; load(); }
 
 function drawCal() {
   const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   $('mLabel').textContent = TM[m] + ' ' + (y + 543);
-  const cnt = {}; data.month.forEach(a => cnt[a.date] = (cnt[a.date] || 0) + 1);
+  const by = {}; data.month.forEach(a => (by[a.date] = by[a.date] || []).push(a));
+  const MAXN = document.body.classList.contains('full') ? 7 : 4;
   let h = ['อา','จ','อ','พ','พฤ','ศ','ส'].map(d => `<div class="dow">${d}</div>`).join('');
   for (let i = 0; i < first; i++) h += '<div class="day empty"></div>';
   for (let d = 1; d <= days; d++) {
     const k = ym(cur) + '-' + String(d).padStart(2, '0');
-    h += `<button class="day${k == data.today ? ' today' : ''}${k == sel ? ' sel' : ''}" onclick="sel='${k}';drawCal();drawDay()">${d}${cnt[k] ? `<br><span class="n">${cnt[k]} คน</span>` : ''}</button>`;
+    const L = by[k] || [];
+    const names = L.slice(0, MAXN).map(a => `<span class="nm${a.reg ? '' : ' u'}">${esc(a.time)} ${esc(a.name || 'HN ' + a.hn)}</span>`).join('')
+      + (L.length > MAXN ? `<span class="nm more">+ อีก ${L.length - MAXN} คน</span>` : '');
+    h += `<button class="day${k == data.today ? ' today' : ''}${k == sel ? ' sel' : ''}" onclick="sel='${k}';drawCal();drawDay()"><span>${d}</span>${L.length ? `<span class="n">${L.length} คน</span><span class="nms">${names}</span>` : ''}</button>`;
   }
   $('grid').innerHTML = h;
 }
