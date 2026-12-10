@@ -129,6 +129,33 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
 @media(min-width:1100px){#fuList,#sList,#lList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
 .pt.fu{border-left:5px solid var(--gold);padding-left:12px}
 .pt.fu.done{border-left-color:var(--green)}.pt.fu.abn{border-left-color:var(--err)}
+/* หน้ารายชื่อ */
+.lbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.subtabs{display:inline-flex;border:2px solid var(--green);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.subtabs button{border-radius:0;background:#fff;color:var(--green);min-height:42px}
+.subtabs button b{background:var(--sage);color:var(--green);border-radius:99px;padding:0 8px;font-size:.85rem}
+.subtabs button.on{background:var(--green);color:#fff}.subtabs button.on b{background:var(--gold);color:#fff}
+@media(max-width:599px){.subtabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.subtabs button{font-size:.85rem;padding:6px 8px}.lbar #lPdf{margin-left:auto}}
+.tbl{width:100%;border-collapse:collapse;margin-top:6px;background:#fff;border:1px solid var(--line)}
+.tbl th{background:var(--green);color:#fff;text-align:left;padding:8px 10px;font-weight:500;font-size:.92rem;white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr:nth-child(even) td{background:#fbf8ef}
+.tbl td.n{color:var(--mut);width:48px}
+.tbl td.d{white-space:nowrap}
+.tbl .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.tbl .who .av{width:34px;height:34px;font-size:.85rem;border-width:1px}
+.tbl .cl{display:flex;flex-wrap:wrap;gap:4px}
+.tbl a.tel{min-height:32px;padding:1px 10px;white-space:nowrap}
+.tbl a.chat{min-height:32px}
+.tbl .tag{margin:2px 0 0}
+@media(max-width:760px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl{border:0;background:none}
+  .tbl tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 12px;background:#fff}
+  .tbl td,.tbl tbody tr:nth-child(even) td{border:0;padding:4px 0;display:flex;gap:10px;align-items:center;background:none}
+  .tbl td::before{content:attr(data-l);flex:0 0 76px;color:var(--mut);font-size:.85rem}
+  .tbl td.n{width:auto}}
 /* หน้าต่าง */
 .ov{position:fixed;inset:0;background:rgba(20,40,25,.5);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;z-index:20}
 .ov.top{z-index:30}
@@ -186,6 +213,8 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
   #print th{background:#eee}
   #print td.ck{width:12mm}
   #print img.land{page:land;display:block;width:297mm;height:209.5mm;break-after:page}
+  @page port{size:A4 portrait;margin:0}
+  #print img.port{page:port;display:block;width:210mm;height:296.5mm;break-after:page}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -208,6 +237,7 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
 <nav class="tabs" aria-label="เมนู">
   <button type="button" data-tab="cal" class="on">📅 ปฏิทินนัด</button>
   <button type="button" data-tab="fu">🩺 ติดตามอาการ</button>
+  <button type="button" data-tab="list">📋 รายชื่อ</button>
   <button type="button" data-tab="search">🔍 ค้นหาผู้ป่วย</button>
   <span class="sp"></span>
   <button type="button" class="alt" id="drugBtn">💊 ชนิดยา</button>
@@ -245,6 +275,19 @@ a.tel{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--gree
         <button type="button" class="alt nav" id="fNext" aria-label="วันถัดไป">›</button><button type="button" class="alt sm" id="fToday">วันนี้</button></div></div>
     <div class="fusum" id="fuSum"></div>
     <div id="fuList"></div>
+  </div></section>
+
+  <section id="vList" class="hidden"><div class="card">
+    <div class="fuh"><h2>📋 รายชื่อผู้ป่วยประจำเดือน</h2>
+      <div class="fsel"><button type="button" class="alt nav" id="lPrev" aria-label="เดือนก่อน">‹</button>
+        <select id="lM" aria-label="เดือน"></select><select id="lY" aria-label="ปี พ.ศ."></select>
+        <button type="button" class="alt nav" id="lNext" aria-label="เดือนถัดไป">›</button><button type="button" class="alt sm" id="lNow">เดือนนี้</button></div></div>
+    <div class="lbar"><div class="subtabs" role="tablist" aria-label="ประเภทรายชื่อ">
+        <button type="button" role="tab" data-lt="appt" class="on">ผู้ป่วยนัดฉีดยา <b id="lnA">0</b></button>
+        <button type="button" role="tab" data-lt="reg">ผู้ป่วยลงทะเบียน LINE <b id="lnR">0</b></button></div>
+      <span class="sp"></span><button type="button" class="sm" id="lPdf">📄 PDF</button></div>
+    <p class="mut" id="lSum"></p>
+    <div id="lTbl"></div>
   </div></section>
 
   <section id="vSearch" class="hidden"><div class="card">
@@ -401,15 +444,17 @@ async function load() {
 async function refresh() {
   await load();
   if (view === 'fu') await loadFu();
+  if (view === 'list') await loadList();
   if (view === 'search' && $('q').value.trim().length >= 2) doSearch();
   if (SHEET) SHEET();
 }
 function tab(t) {
   view = t;
-  $('vCal').classList.toggle('hidden', t !== 'cal'); $('vFu').classList.toggle('hidden', t !== 'fu'); $('vSearch').classList.toggle('hidden', t !== 'search');
+  $('vCal').classList.toggle('hidden', t !== 'cal'); $('vFu').classList.toggle('hidden', t !== 'fu'); $('vSearch').classList.toggle('hidden', t !== 'search'); $('vList').classList.toggle('hidden', t !== 'list');
   document.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-pressed', b.dataset.tab === t); });
   if (t === 'search') $('q').focus();
   if (t === 'fu') { if (!fuDate) fuDate = today(); loadFu(); }
+  if (t === 'list') { if (!listYm) listYm = ym(new Date()); loadList(); }
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));
 
@@ -800,6 +845,63 @@ async function openFuCard(date, hn, fRow) {
   } catch (e) { if (!(e instanceof Stop)) toast(e.message); }
 }
 
+/* ===== หน้ารายชื่อประจำเดือน (ไม่เลือก = เดือนปัจจุบัน) ===== */
+let listYm = null, listTab = 'appt', listData = null;
+const ymAdd = (s, n) => { const [y, m] = s.split('-').map(Number); return ym(new Date(y, m - 1 + n, 1)); };
+const thMonth = s => { const [y, m] = s.split('-').map(Number); return TM[m - 1] + ' ' + (y + 543); };
+['lM', 'lY'].forEach(id => $(id).addEventListener('change', () => { listYm = $('lY').value + '-' + String(+$('lM').value + 1).padStart(2, '0'); loadList(); }));
+$('lPrev').addEventListener('click', () => { listYm = ymAdd(listYm, -1); loadList(); });
+$('lNext').addEventListener('click', () => { listYm = ymAdd(listYm, 1); loadList(); });
+$('lNow').addEventListener('click', () => { listYm = ym(new Date()); loadList(); });
+document.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => { listTab = b.dataset.lt; drawList(); }));
+async function loadList() {
+  const [y, m] = listYm.split('-').map(Number), want = listYm;
+  fillMonthYear('lM', 'lY', m - 1, y);
+  $('lSum').textContent = 'กำลังโหลด...';
+  try { const r = await run('monthList', want); if (want !== listYm) return; listData = r; mergePts(r.pts); CHAT_DIRECT = r.chatDirect; }
+  catch (e) { if (!(e instanceof Stop)) $('lSum').textContent = e.message; return; }
+  drawList();
+}
+// แถวของตาราง: นัดฉีดยา 1 แถว = 1 นัด / ลงทะเบียน 1 แถว = 1 บัญชี LINE
+function listRows() {
+  if (!listData) return [];
+  if (listTab === 'reg') return listData.regs.map(r => ({ date: r.date, time: r.time, hn: r.hn, name: r.name, reg: true, pic: r.pic, tels: r.tel ? [r.tel] : [], lines: [r] }));
+  return listData.appts.map(a => { const p = pt(a.hn, a); return { date: a.date, time: a.time, hn: a.hn, name: p.name, reg: p.reg, pic: p.pic,
+    tels: [...new Set((p.lines || []).map(l => l.tel).concat(p.tel || []).filter(Boolean))], lines: p.lines || [] }; });
+}
+function drawList() {
+  if (!listData) return;
+  document.querySelectorAll('[data-lt]').forEach(b => { b.classList.toggle('on', b.dataset.lt === listTab); b.setAttribute('aria-selected', b.dataset.lt === listTab); });
+  $('lnA').textContent = listData.appts.length; $('lnR').textContent = listData.regs.length;
+  const R = listRows(), mon = thMonth(listData.ym);
+  $('lSum').textContent = listTab === 'reg' ? `ลงทะเบียน LINE เดือน${mon}: ${R.length} บัญชี (${new Set(R.map(r => r.hn)).size} HN)`
+    : `นัดฉีดยาเดือน${mon}: ${R.length} นัด (${new Set(R.map(r => r.hn)).size} ราย)`;
+  $('lPdf').disabled = !R.length;
+  if (!R.length) { $('lTbl').innerHTML = '<p class="mut">ไม่มีรายชื่อในเดือนนี้</p>'; return; }
+  const dl = listTab === 'reg' ? 'วันที่ลงทะเบียน' : 'วันนัด';
+  $('lTbl').innerHTML = `<table class="tbl"><thead><tr><th>ที่</th><th>${dl}</th><th>เวลา</th><th>HN</th><th>ชื่อ-สกุล</th><th>เบอร์โทร</th><th>ชื่อไลน์</th><th>แชต LINE</th></tr></thead><tbody>
+    ${R.map((r, i) => `<tr><td class="n" data-l="ที่">${i + 1}</td><td class="d" data-l="${dl}">${thShort(r.date)}</td><td data-l="เวลา">${esc(r.time || '-')}</td><td data-l="HN">${esc(r.hn)}</td>
+      <td data-l="ชื่อ-สกุล"><div><span class="who">${av(r.pic, r.name)}${esc(r.name || '(ไม่ทราบชื่อ)')}</span>${r.reg ? '' : '<span class="tag warn">ยังไม่ลงทะเบียน LINE</span>'}</div></td>
+      <td data-l="เบอร์โทร"><div class="cl">${r.tels.map(t => `<a class="tel" href="tel:${esc(t)}">📞 ${esc(t)}</a>`).join('') || '-'}</div></td>
+      <td data-l="ชื่อไลน์">${r.lines.map(l => esc(l.lineName || '-')).join('<br>') || '-'}</td>
+      <td data-l="แชต LINE"><div class="cl">${r.lines.map(l => `<a class="chat" href="${esc(l.chat)}" target="_blank" rel="noopener" data-ln="${esc(l.lineName)}">💬 แชต</a>`).join('') || '-'}</div></td></tr>`).join('')}
+    </tbody></table>`;
+}
+$('lPdf').addEventListener('click', async () => {
+  const R = listRows(); if (!R.length) return;
+  const mon = thMonth(listData.ym), reg = listTab === 'reg';
+  await fontsReady();
+  const cvs = tablePages({
+    title: (reg ? 'รายชื่อผู้ป่วยลงทะเบียน LINE ประจำเดือน' : 'รายชื่อผู้ป่วยนัดฉีดยา ประจำเดือน') + mon,
+    sub: `${data ? data.clinic : ''} · ${reg ? 'ทั้งหมด ' + R.length + ' บัญชี' : 'ทั้งหมด ' + R.length + ' นัด (' + new Set(R.map(r => r.hn)).size + ' ราย)'}`,
+    cols: [{ t: 'ที่', w: 10, al: 'center' }, { t: reg ? 'วันที่ลงทะเบียน' : 'วันนัด', w: 25 }, { t: 'เวลา', w: 14, al: 'center' }, { t: 'HN', w: 23 },
+      { t: 'ชื่อ-สกุล', w: 52 }, { t: 'เบอร์โทร', w: 27 }, { t: 'ชื่อไลน์', w: 35 }],
+    rows: R.map((r, i) => [String(i + 1), thShort(r.date), r.time || '-', r.hn, (r.name || '(ไม่ทราบชื่อ)') + (r.reg ? '' : ' (ยังไม่ลงทะเบียน LINE)'),
+      r.tels.length ? r.tels : ['-'], r.lines.length ? r.lines.map(l => l.lineName || '-') : ['-']]),
+  });
+  showPdf((reg ? 'รายชื่อผู้ป่วยลงทะเบียน LINE ' : 'รายชื่อผู้ป่วยนัดฉีดยา ') + mon, (reg ? 'รายชื่อลงทะเบียน LINE ' : 'รายชื่อนัดฉีดยา ') + listData.ym, cvs, false);
+});
+
 /* ----- การ์ดลงข้อมูลติดตามอาการ ----- */
 function fuCard(it, fRow) {
   const p = pt(it.hn, it), F = it.follows;
@@ -1013,11 +1115,12 @@ function drawPage(pg, idx, total, date, nAll, ns) {
   return cv;
 }
 let PDF = null;
+const fontsReady = async () => { try { await Promise.race([Promise.all(['400', '600', '700'].map(w => document.fonts.load(w + ' 20px Sarabun', 'กขค'))), new Promise(r => setTimeout(r, 3000))]); } catch (_) {} };
 $('pdfDay').addEventListener('click', async () => {
   const date = sel, { pages, total } = pdfPages(date);
   if (!total) return toast('ไม่มีนัดในวันนี้');
   $('pdfDay').disabled = true;
-  try { await Promise.race([Promise.all(['400', '600', '700'].map(w => document.fonts.load(w + ' 20px Sarabun', 'กขค'))), new Promise(r => setTimeout(r, 3000))]); } catch (_) {}
+  await fontsReady();
   // ชื่อผู้ป่วยทุกช่องใช้ขนาดตัวอักษรเท่ากัน (ย่อทั้งชุดเมื่อมีชื่อยาว ไม่เล็กกว่า 11 pt ถ้ายังยาวเกินจะขึ้น 2 บรรทัด)
   const mc = document.createElement('canvas').getContext('2d'), cw = (297 - 24) / 4 - 5;
   const names = pages.flatMap(pg => pg.cols.flatMap(g => g.items.map((it, k) => (k + 1) + '. ' + (it.name || '(ไม่ทราบชื่อ)'))));
@@ -1025,24 +1128,73 @@ $('pdfDay').addEventListener('click', async () => {
   for (; ns > 11; ns -= .5) { mc.font = PF(600, ns); if (names.every(t => mc.measureText(t).width <= cw)) break; }
   const cvs = pages.map((pg, i) => drawPage(pg, i, pages.length, date, total, ns));
   $('pdfDay').disabled = false;
-  PDF = { date, cvs };
+  showPdf('ยอดผู้ป่วยฉีดยา ประจำวันที่ ' + thDate(date), 'ยอดผู้ป่วยฉีดยา ' + date, cvs, true);
+});
+// หน้าตัวอย่าง PDF + ปุ่มดาวน์โหลด / พิมพ์
+function showPdf(title, file, cvs, land) {
+  PDF = { file, cvs, land };
   openList(() => {
-    $('sheetBody').innerHTML = sheetHead('ยอดผู้ป่วยฉีดยา ประจำวันที่ ' + thDate(date)) +
+    $('sheetBody').innerHTML = sheetHead(title) +
       `<div class="acts"><button type="button" id="pdfSave">⬇ ดาวน์โหลด PDF (${cvs.length} หน้า)</button><button type="button" class="alt" id="pdfPrint">🖨 พิมพ์</button></div>
       ${inClient() ? '<p class="mut">ใน LINE ดาวน์โหลดไฟล์ไม่ได้ ให้กดพิมพ์ หรือเปิดหน้านี้ในเบราว์เซอร์ Chrome / Safari</p>' : ''}
-      <div class="pages">${cvs.map((cv, i) => `<img src="${cv.toDataURL('image/png')}" alt="หน้า ${i + 1}">`).join('')}</div>`;
+      <div class="pages" style="${land ? '' : 'max-width:720px;margin:auto'}">${cvs.map((cv, i) => `<img src="${cv.toDataURL('image/png')}" alt="หน้า ${i + 1}">`).join('')}</div>`;
     $('pdfSave').onclick = () => savePdf();
     $('pdfPrint').onclick = () => printPdf();
   });
-});
+}
 function savePdf() {
   const J = window.jspdf && window.jspdf.jsPDF;
   if (!J) { toast('โหลดตัวสร้าง PDF ไม่ได้ ใช้ปุ่มพิมพ์ แล้วเลือก "บันทึกเป็น PDF" แทน'); return printPdf(); }
-  const doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
-  PDF.cvs.forEach((cv, i) => { if (i) doc.addPage('a4', 'landscape'); doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 297, 210); });
-  doc.save('ยอดผู้ป่วยฉีดยา ' + PDF.date + '.pdf');
+  const o = PDF.land ? 'landscape' : 'portrait', w = PDF.land ? 297 : 210, h = PDF.land ? 210 : 297;
+  const doc = new J({ orientation: o, unit: 'mm', format: 'a4', compress: true });
+  PDF.cvs.forEach((cv, i) => { if (i) doc.addPage('a4', o); doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, w, h); });
+  doc.save(PDF.file + '.pdf');
 }
-function printPdf() { doPrint(PDF.cvs.map(cv => `<img class="land" src="${cv.toDataURL('image/png')}" alt="">`).join('')); }
+function printPdf() { doPrint(PDF.cvs.map(cv => `<img class="${PDF.land ? 'land' : 'port'}" src="${cv.toDataURL('image/png')}" alt="">`).join('')); }
+
+/* ----- PDF ตารางรายชื่อ (A4 แนวตั้ง แถวสูงตามจำนวนบรรทัด ขึ้นหน้าใหม่อัตโนมัติ หัวตารางซ้ำทุกหน้า) ----- */
+function tablePages(o) {
+  const S = 200 / 25.4, W = 210, H = 297, M = 12, FS = 11.5, LH = 5.2, PAD = 1.7, HH = 9, TOP = 31, BOT = H - 15;
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = PF(400, FS);
+  const wrap = (v, w) => [].concat(v).flatMap(t => {
+    const ws = String(t).split(' '), out = []; let line = '';
+    ws.forEach(x => { const tryL = line ? line + ' ' + x : x; if (!line || mc.measureText(tryL).width <= w) line = tryL; else { out.push(line); line = x; } });
+    return out.concat(line);
+  });
+  const rows = o.rows.map(r => { const cells = r.map((v, j) => wrap(v, o.cols[j].w - 2 * PAD)); return { cells, h: Math.max(8, Math.max(...cells.map(c => c.length)) * LH + 2 * PAD) }; });
+  const pages = [[]]; let y = TOP + HH;
+  rows.forEach(r => { if (y + r.h > BOT && pages[pages.length - 1].length) { pages.push([]); y = TOP + HH; } pages[pages.length - 1].push(r); y += r.h; });
+  return pages.map((rs, pi) => {
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+    const c = cv.getContext('2d'); c.scale(S, S); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
+    c.textAlign = 'center'; c.fillStyle = '#1f3d27'; c.font = PF(700, 17); c.fillText(fitText(c, o.title, W - 2 * M, 17, 700, 12), W / 2, 17);
+    c.font = PF(400, 11.5); c.fillStyle = '#444'; c.fillText(o.sub, W / 2, 23.5);
+    c.fillStyle = '#c9a24b'; c.fillRect(M, 26.5, W - 2 * M, .6);
+    let x = M; c.fillStyle = '#e3ecd6'; c.fillRect(M, TOP, W - 2 * M, HH);
+    c.font = PF(700, FS); c.fillStyle = '#1f3d27';
+    o.cols.forEach(col => { c.textAlign = 'center'; c.fillText(fitText(c, col.t, col.w - 2, FS, 700, 8), x + col.w / 2, TOP + HH / 2 + 1.5); x += col.w; });
+    let y = TOP + HH;
+    rs.forEach((r, ri) => {
+      if (ri % 2) { c.fillStyle = '#f8f8f4'; c.fillRect(M, y, W - 2 * M, r.h); }
+      let x2 = M; c.fillStyle = '#111';
+      r.cells.forEach((lines, j) => {
+        const col = o.cols[j]; c.textAlign = col.al === 'center' ? 'center' : 'left';
+        const tx = col.al === 'center' ? x2 + col.w / 2 : x2 + PAD;
+        lines.forEach((t, li) => { c.fillText(fitText(c, t, col.w - 2 * PAD, FS, 400, 8), tx, y + PAD + LH * (li + 1) - 1.2); });
+        x2 += col.w;
+      });
+      y += r.h;
+      c.strokeStyle = '#999'; c.lineWidth = .2; c.beginPath(); c.moveTo(M, y); c.lineTo(W - M, y); c.stroke();
+    });
+    c.strokeStyle = '#777'; c.lineWidth = .2; x = M;
+    o.cols.slice(0, -1).forEach(col => { x += col.w; c.beginPath(); c.moveTo(x, TOP); c.lineTo(x, y); c.stroke(); });
+    c.lineWidth = .45; c.strokeStyle = '#333'; c.strokeRect(M, TOP, W - 2 * M, y - TOP);
+    c.font = PF(400, 9.5); c.fillStyle = '#555'; c.textAlign = 'left';
+    c.fillText(`พิมพ์เมื่อ ${thDate(iso(new Date()))} เวลา ${new Date().toTimeString().slice(0, 5)} น.${ME && ME.name ? ' โดย ' + ME.name : ''}`, M, H - 8);
+    c.textAlign = 'right'; c.fillText(`หน้า ${pi + 1}/${pages.length}`, W - M, H - 8);
+    return cv;
+  });
+}
 
 boot();
 </script>
